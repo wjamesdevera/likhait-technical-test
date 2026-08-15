@@ -3,7 +3,6 @@ import {
   getExpenses,
   createExpense,
   createCategory,
-  fetchCategories,
 } from "../services/api";
 import { CategoryFormData, Expense, ExpenseFormData } from "../types";
 import YearNavigation from "../components/YearNavigation";
@@ -14,6 +13,7 @@ import { ExpenseForm } from "../components/ExpenseForm";
 import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
 import { CategoryForm } from "../components/CategoryForm";
+import { useCategories } from "../context/CategoriesContext";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -46,6 +46,8 @@ const HistoryPage: React.FC = () => {
     const newURL = `${window.location.pathname}?${params.toString()}`;
     window.history.pushState({}, "", newURL);
   };
+
+  const { categories } = useCategories();
 
   // Initialize URL params if not present
   useEffect(() => {
@@ -80,7 +82,7 @@ const HistoryPage: React.FC = () => {
 
   const handleAddExpense = async (data: ExpenseFormData) => {
     try {
-      await createExpense(data);
+      await createExpense(data, categories);
       setIsExpenseModalOpen(false);
       fetchExpenses();
     } catch (error) {
@@ -93,7 +95,7 @@ const HistoryPage: React.FC = () => {
     try {
       await createCategory(data.name, data.emoji);
       setIsCategoryModalOpen(false);
-      fetchCategories();
+      // Category will be available via context on next render
     } catch (error) {
       console.error("Error creating category:", error);
       throw error;
@@ -123,11 +125,11 @@ const HistoryPage: React.FC = () => {
     >,
   );
 
-  const categories = Object.values(categoryData).sort(
+  const categoryBreakdown = Object.values(categoryData).sort(
     (a, b) => b.amount - a.amount,
   );
-  const total = categories.reduce((sum, cat) => sum + cat.amount, 0);
-  const totalCount = categories.reduce((sum, cat) => sum + cat.count, 0);
+  const total = categoryBreakdown.reduce((sum, cat) => sum + cat.amount, 0);
+  const totalCount = categoryBreakdown.reduce((sum, cat) => sum + cat.count, 0);
 
   const pageStyle: React.CSSProperties = {
     padding: "48px 64px",
@@ -200,7 +202,7 @@ const HistoryPage: React.FC = () => {
         ) : (
           <>
             <CategoryBreakdown
-              categories={categories}
+              categories={categoryBreakdown}
               total={total}
               totalCount={totalCount}
             />
