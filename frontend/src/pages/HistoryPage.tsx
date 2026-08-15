@@ -89,11 +89,20 @@ const HistoryPage: React.FC = () => {
       if (!acc[category]) {
         acc[category] = { category, amount: 0, count: 0 };
       }
+      acc[category].category_emoji = expense.category_emoji;
       acc[category].amount += Number(expense.amount);
       acc[category].count += 1;
       return acc;
     },
-    {} as Record<string, { category: string; amount: number; count: number }>,
+    {} as Record<
+      string,
+      {
+        category: string;
+        amount: number;
+        count: number;
+        category_emoji?: string;
+      }
+    >,
   );
 
   const categories = Object.values(categoryData).sort(
