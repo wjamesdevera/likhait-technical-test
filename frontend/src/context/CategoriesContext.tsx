@@ -7,6 +7,7 @@ interface CategoriesContextType {
   categories: Category[];
   loading: boolean;
   error: string | null;
+  refreshCategories: () => Promise<void>;
 }
 
 const CategoriesContext = createContext<CategoriesContextType | undefined>(
@@ -22,24 +23,38 @@ export function CategoriesProvider({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadCategories = async () => {
-      try {
-        const data = await fetchCategories();
-        setCategories(data);
-      } catch (err) {
-        setError("Failed to load categories");
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadCategories = async () => {
+    try {
+      const data = await fetchCategories();
+      setCategories(data);
+      setError(null);
+    } catch (err) {
+      setError("Failed to load categories");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  const refreshCategories = async () => {
+    try {
+      const data = await fetchCategories();
+      setCategories(data);
+      setError(null);
+    } catch (err) {
+      setError("Failed to refresh categories");
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
     loadCategories();
   }, []); // Runs once on mount
 
   return (
-    <CategoriesContext.Provider value={{ categories, loading, error }}>
+    <CategoriesContext.Provider
+      value={{ categories, loading, error, refreshCategories }}
+    >
       {children}
     </CategoriesContext.Provider>
   );

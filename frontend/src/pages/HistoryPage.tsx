@@ -47,7 +47,7 @@ const HistoryPage: React.FC = () => {
     window.history.pushState({}, "", newURL);
   };
 
-  const { categories } = useCategories();
+  const { categories, refreshCategories } = useCategories();
 
   // Initialize URL params if not present
   useEffect(() => {
@@ -95,7 +95,7 @@ const HistoryPage: React.FC = () => {
     try {
       await createCategory(data.name, data.emoji);
       setIsCategoryModalOpen(false);
-      // Category will be available via context on next render
+      await refreshCategories();
     } catch (error) {
       console.error("Error creating category:", error);
       throw error;
