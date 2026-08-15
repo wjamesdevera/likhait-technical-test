@@ -49,6 +49,18 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       newErrors.date = "Date is required";
     }
 
+    if (formData.date) {
+      const selectedDate = new Date(formData.date);
+      const endOfToday = new Date();
+      endOfToday.setHours(23, 59, 59, 999);
+
+      if (isNaN(selectedDate.getTime())) {
+        newErrors.date = "Invalid date";
+      } else if (selectedDate > endOfToday) {
+        newErrors.date = "Date cannot be in the future";
+      }
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
